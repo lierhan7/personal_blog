@@ -1,21 +1,23 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
+import TableOfContents from "@/components/TableOfContents.astro";
 import type { CollectionEntry } from "astro:content";
+import { formatDate } from "@/utils";
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
 
 interface Props {
   post: CollectionEntry<"blog">;
+  readingTime?: number;
+  headings?: Heading[];
 }
 
-const { post } = Astro.props;
+const { post, readingTime = 1, headings = [] } = Astro.props;
 const { title, description, pubDate, updatedDate, tags } = post.data;
-
-function formatDate(date: Date) {
-  return date.toLocaleDateString("zh-CN", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
 ---
 
 <BaseLayout title={title} description={description}>
@@ -27,7 +29,9 @@ function formatDate(date: Date) {
         tags.length > 0 && (
           <div class="flex flex-wrap gap-2 mb-6">
             {tags.map((tag) => (
-              <span class="tech-tag">{tag}</span>
+              <a href={`/tags/${encodeURIComponent(tag)}`} class="tech-tag">
+                {tag}
+              </a>
             ))}
           </div>
         )
@@ -42,13 +46,19 @@ function formatDate(date: Date) {
 
       <!-- 元信息 -->
       <div
-        class="flex items-center gap-4 text-sm text-gray-400 font-mono"
+        class="flex items-center gap-4 text-sm text-gray-400 font-mono flex-wrap"
       >
         <div class="flex items-center gap-2">
           <span class="glow-dot"></span>
           <time datetime={pubDate.toISOString()}>
             {formatDate(pubDate)}
           </time>
+        </div>
+        <div class="flex items-center gap-2 text-gray-500">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>阅读约 {readingTime} 分钟</span>
         </div>
         {
           updatedDate && (
@@ -78,6 +88,9 @@ function formatDate(date: Date) {
       >
       </div>
     </header>
+
+    <!-- 文章目录 -->
+    <TableOfContents headings={headings} />
 
     <!-- 文章内容 -->
     <div

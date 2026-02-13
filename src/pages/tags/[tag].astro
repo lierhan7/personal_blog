@@ -1,0 +1,65 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostCard from "@/components/PostCard.astro";
+import { getCollection } from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", ({ data }) => !data.draft);
+  
+  // 获取所有唯一标签
+  const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+  
+  return tags.map((tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: posts
+        .filter((post) => post.data.tags.includes(tag))
+        .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
+    },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout title={`#${tag}`} description={`标签 ${tag} 下的所有文章`}>
+  <div class="max-w-5xl mx-auto px-6 py-16">
+    <!-- 页面标题 -->
+    <header class="mb-12 animate-fade-in">
+      <div class="flex items-center gap-4 mb-4">
+        <a
+          href="/tags"
+          class="text-gray-500 hover:text-cyan-400 transition-colors"
+          aria-label="返回标签列表"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+        </a>
+        <h1 class="text-3xl md:text-4xl font-bold">
+          <span class="text-gray-400">#</span>
+          <span class="gradient-text">{tag}</span>
+        </h1>
+      </div>
+      <p class="text-gray-400">
+        共 <span class="text-cyan-400 font-mono">{posts.length}</span> 篇文章
+      </p>
+      <div class="mt-6 h-px bg-gradient-to-r from-cyan-500/30 via-transparent to-purple-500/30"></div>
+    </header>
+
+    <!-- 文章列表 -->
+    <div class="grid md:grid-cols-2 gap-5 animate-slide-up">
+      {posts.map((post, i) => (
+        <PostCard post={post} index={i} />
+      ))}
+    </div>
+
+    {posts.length === 0 && (
+      <div class="glass-card p-12 text-center">
+        <div class="text-4xl mb-4">📝</div>
+        <p class="text-gray-400">该标签下还没有文章</p>
+      </div>
+    )}
+  </div>
+</BaseLayout>

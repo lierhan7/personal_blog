@@ -1,0 +1,59 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
+
+const posts = await getCollection("blog", ({ data }) => !data.draft);
+
+// 统计每个标签的文章数
+const tagCounts = posts.reduce(
+  (acc, post) => {
+    post.data.tags.forEach((tag) => {
+      acc[tag] = (acc[tag] || 0) + 1;
+    });
+    return acc;
+  },
+  {} as Record<string, number>,
+);
+
+// 按文章数排序
+const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout title="标签" description="所有文章标签">
+  <div class="max-w-5xl mx-auto px-6 py-16">
+    <!-- 页面标题 -->
+    <header class="mb-12 animate-fade-in">
+      <h1 class="text-3xl md:text-4xl font-bold mb-4">
+        <span class="gradient-text">所有标签</span>
+      </h1>
+      <p class="text-gray-400">
+        共 <span class="text-cyan-400 font-mono">{sortedTags.length}</span> 个标签
+      </p>
+      <div class="mt-6 h-px bg-gradient-to-r from-cyan-500/30 via-transparent to-purple-500/30"></div>
+    </header>
+
+    <!-- 标签云 -->
+    <div class="flex flex-wrap gap-3 animate-slide-up">
+      {sortedTags.map(([tag, count]) => (
+        <a
+          href={`/tags/${encodeURIComponent(tag)}`}
+          class="group glass-card-hover px-4 py-2 flex items-center gap-2"
+        >
+          <span class="text-cyan-400 group-hover:text-cyan-300 transition-colors">
+            #{tag}
+          </span>
+          <span class="text-xs font-mono text-gray-500 bg-gray-800/50 px-2 py-0.5 rounded-full">
+            {count}
+          </span>
+        </a>
+      ))}
+    </div>
+
+    {sortedTags.length === 0 && (
+      <div class="glass-card p-12 text-center">
+        <div class="text-4xl mb-4">🏷️</div>
+        <p class="text-gray-400">还没有标签</p>
+      </div>
+    )}
+  </div>
+</BaseLayout>

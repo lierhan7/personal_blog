@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { formatShortDate, getReadingTime } from "@/utils";
 
 interface Props {
   post: CollectionEntry<"blog">;
@@ -8,14 +9,7 @@ interface Props {
 
 const { post, index = 0 } = Astro.props;
 const { title, description, pubDate, tags } = post.data;
-
-function formatDate(date: Date) {
-  return date.toLocaleDateString("zh-CN", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
+const readingTime = post.body ? getReadingTime(post.body) : 1;
 ---
 
 <a
@@ -24,15 +18,16 @@ function formatDate(date: Date) {
   style={`animation-delay: ${index * 100}ms`}
 >
   <article class="flex flex-col h-full">
-    <!-- 日期 -->
-    <div class="flex items-center gap-2 mb-3">
-      <span class="glow-dot scale-75"></span>
-      <time
-        datetime={pubDate.toISOString()}
-        class="text-xs font-mono text-gray-500"
-      >
-        {formatDate(pubDate)}
-      </time>
+    <!-- 日期和阅读时间 -->
+    <div class="flex items-center gap-3 mb-3 text-xs font-mono text-gray-500">
+      <div class="flex items-center gap-2">
+        <span class="glow-dot scale-75"></span>
+        <time datetime={pubDate.toISOString()}>
+          {formatShortDate(pubDate)}
+        </time>
+      </div>
+      <span class="text-gray-600">·</span>
+      <span>{readingTime} 分钟阅读</span>
     </div>
 
     <!-- 标题 -->

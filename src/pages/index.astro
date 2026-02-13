@@ -108,7 +108,9 @@ const allTags = [...new Set(posts.flatMap((p) => p.data.tags))];
       </h2>
       <div class="flex flex-wrap gap-2">
         {allTags.map((tag) => (
-          <span class="tech-tag">{tag}</span>
+          <a href={`/tags/${encodeURIComponent(tag)}`} class="tech-tag">
+            {tag}
+          </a>
         ))}
       </div>
     </section>

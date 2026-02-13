@@ -1,6 +1,7 @@
 ---
 import PostLayout from "@/layouts/PostLayout.astro";
 import { getCollection, render } from "astro:content";
+import { getReadingTime } from "@/utils";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog", ({ data }) => !data.draft);
@@ -11,9 +12,10 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const readingTime = post.body ? getReadingTime(post.body) : 1;
 ---
 
-<PostLayout post={post}>
+<PostLayout post={post} readingTime={readingTime} headings={headings}>
   <Content />
 </PostLayout>

@@ -1,0 +1,100 @@
+---
+// 主题切换组件 - 使用 client:load 确保在客户端运行
+---
+
+<button
+  id="theme-toggle"
+  type="button"
+  class="p-2 rounded-lg text-gray-400 hover:text-yellow-400 hover:bg-gray-800/50 transition-colors"
+  aria-label="切换主题"
+>
+  <!-- 太阳图标 (暗色模式下显示) -->
+  <svg
+    id="sun-icon"
+    class="w-5 h-5 hidden"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+  >
+    <path
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="2"
+      d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+    />
+  </svg>
+  <!-- 月亮图标 (亮色模式下显示) -->
+  <svg
+    id="moon-icon"
+    class="w-5 h-5 hidden"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+  >
+    <path
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="2"
+      d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+    />
+  </svg>
+</button>
+
+<script>
+  function initTheme() {
+    const themeToggle = document.getElementById("theme-toggle");
+    const sunIcon = document.getElementById("sun-icon");
+    const moonIcon = document.getElementById("moon-icon");
+
+    function updateIcons(isDark: boolean) {
+      if (sunIcon && moonIcon) {
+        if (isDark) {
+          sunIcon.classList.remove("hidden");
+          moonIcon.classList.add("hidden");
+        } else {
+          sunIcon.classList.add("hidden");
+          moonIcon.classList.remove("hidden");
+        }
+      }
+    }
+
+    function getTheme(): "dark" | "light" {
+      const stored = localStorage.getItem("theme");
+      if (stored === "dark" || stored === "light") {
+        return stored;
+      }
+      return window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+
+    function setTheme(theme: "dark" | "light") {
+      const html = document.documentElement;
+      if (theme === "dark") {
+        html.classList.add("dark");
+        html.classList.remove("light");
+      } else {
+        html.classList.add("light");
+        html.classList.remove("dark");
+      }
+      localStorage.setItem("theme", theme);
+      updateIcons(theme === "dark");
+    }
+
+    // 初始化
+    const currentTheme = getTheme();
+    setTheme(currentTheme);
+
+    // 点击切换
+    themeToggle?.addEventListener("click", () => {
+      const isDark = document.documentElement.classList.contains("dark");
+      setTheme(isDark ? "light" : "dark");
+    });
+  }
+
+  // 页面加载时初始化
+  initTheme();
+
+  // View Transitions 后重新初始化
+  document.addEventListener("astro:after-swap", initTheme);
+</script>
