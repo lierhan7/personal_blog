@@ -1,0 +1,110 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, updatedDate, tags } = post.data;
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString("zh-CN", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="max-w-3xl mx-auto px-6 py-16">
+    <!-- 文章头部 -->
+    <header class="mb-12 animate-fade-in">
+      <!-- 标签 -->
+      {
+        tags.length > 0 && (
+          <div class="flex flex-wrap gap-2 mb-6">
+            {tags.map((tag) => (
+              <span class="tech-tag">{tag}</span>
+            ))}
+          </div>
+        )
+      }
+
+      <!-- 标题 -->
+      <h1
+        class="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-6"
+      >
+        <span class="gradient-text">{title}</span>
+      </h1>
+
+      <!-- 元信息 -->
+      <div
+        class="flex items-center gap-4 text-sm text-gray-400 font-mono"
+      >
+        <div class="flex items-center gap-2">
+          <span class="glow-dot"></span>
+          <time datetime={pubDate.toISOString()}>
+            {formatDate(pubDate)}
+          </time>
+        </div>
+        {
+          updatedDate && (
+            <div class="flex items-center gap-2 text-gray-500">
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
+              </svg>
+              <span>更新于 {formatDate(updatedDate)}</span>
+            </div>
+          )
+        }
+      </div>
+
+      <!-- 分隔线 -->
+      <div
+        class="mt-8 h-px bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent"
+      >
+      </div>
+    </header>
+
+    <!-- 文章内容 -->
+    <div
+      class="prose prose-invert prose-lg max-w-none animate-slide-up"
+    >
+      <slot />
+    </div>
+
+    <!-- 文章底部 -->
+    <footer class="mt-16 pt-8 border-t border-gray-800/50">
+      <div class="flex items-center justify-between">
+        <a href="/blog" class="glow-btn inline-flex items-center gap-2">
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+          </svg>
+          返回文章列表
+        </a>
+      </div>
+    </footer>
+  </article>
+</BaseLayout>

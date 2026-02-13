@@ -1,0 +1,87 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  index?: number;
+}
+
+const { post, index = 0 } = Astro.props;
+const { title, description, pubDate, tags } = post.data;
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString("zh-CN", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+---
+
+<a
+  href={`/blog/${post.id}`}
+  class="glass-card-hover block p-6 group"
+  style={`animation-delay: ${index * 100}ms`}
+>
+  <article class="flex flex-col h-full">
+    <!-- 日期 -->
+    <div class="flex items-center gap-2 mb-3">
+      <span class="glow-dot scale-75"></span>
+      <time
+        datetime={pubDate.toISOString()}
+        class="text-xs font-mono text-gray-500"
+      >
+        {formatDate(pubDate)}
+      </time>
+    </div>
+
+    <!-- 标题 -->
+    <h3
+      class="text-lg font-semibold text-gray-100 mb-2 group-hover:text-cyan-300 transition-colors duration-200 line-clamp-2"
+    >
+      {title}
+    </h3>
+
+    <!-- 描述 -->
+    <p class="text-sm text-gray-400 mb-4 line-clamp-3 flex-1">
+      {description}
+    </p>
+
+    <!-- 标签 -->
+    {
+      tags.length > 0 && (
+        <div class="flex flex-wrap gap-1.5 mt-auto">
+          {tags.slice(0, 3).map((tag) => (
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-gray-800/80 text-gray-400 border border-gray-700/50">
+              #{tag}
+            </span>
+          ))}
+          {tags.length > 3 && (
+            <span class="text-[10px] text-gray-500 font-mono">
+              +{tags.length - 3}
+            </span>
+          )}
+        </div>
+      )
+    }
+
+    <!-- 阅读提示 -->
+    <div
+      class="mt-4 flex items-center gap-1.5 text-xs font-mono text-cyan-500/60 group-hover:text-cyan-400 transition-colors"
+    >
+      <span>阅读全文</span>
+      <svg
+        class="w-3 h-3 transform group-hover:translate-x-1 transition-transform"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+      </svg>
+    </div>
+  </article>
+</a>
